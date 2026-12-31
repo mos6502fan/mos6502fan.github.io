@@ -104,6 +104,14 @@
     @media(max-width:700px){.toolbox{right:12px;top:88px;gap:5px}.toolbox button{min-width:116px;padding:8px;font-size:8px}.readout{display:none}.crosshair{display:none}}
     @media(prefers-reduced-motion:reduce){.flash.pop{animation:none}}
 
+    .toolbox{display:none!important}
+    .planet-mode-toggle{position:fixed;right:28px;bottom:25px;z-index:1000;padding:13px 17px;border:1px solid rgba(166,217,197,.45);border-radius:2px;background:rgba(8,12,14,.82);backdrop-filter:blur(14px);color:#dce9e4;font:10px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer;transition:background .2s,border-color .2s}
+    .planet-mode-toggle:hover{background:rgba(166,217,197,.15);border-color:#a6d9c5}
+    body.planet-mode>*:not(#scene):not(#planetModeToggle){display:none!important}
+    body.planet-mode #scene{z-index:50;pointer-events:auto}
+    body.planet-mode .planet-mode-toggle{right:22px;top:20px;bottom:auto;background:rgba(8,9,11,.72)}
+    @media(max-width:700px){.planet-mode-toggle{right:14px;bottom:16px;padding:12px 13px;font-size:9px}body.planet-mode .planet-mode-toggle{right:12px;top:12px}}
+
   
     /* Extended VOID interface layer */
     html{scrollbar-color:#465b58 #08090b;scrollbar-width:thin}
@@ -170,16 +178,10 @@
   <canvas id="scene" aria-label="Interactive Three.js scene"></canvas>
   <div class="grain" aria-hidden="true"></div>
   <div class="flash" id="flash"></div>
-  <div class="toolbox" aria-label="3D scene controls">
-    <button id="burst">01 / COSMIC BURST <span>↗</span></button>
-    <button id="palette">02 / SHIFT COLOR <span>◈</span></button>
-    <button id="particles" class="active">03 / PARTICLES <span>ON</span></button>
-    <button id="autopilot">04 / AUTOPILOT <span>OFF</span></button>
-    <button id="fullscreen">05 / FULLSCREEN <span>⤢</span></button>
-  </div>
+  <button class="planet-mode-toggle" id="planetModeToggle" type="button" aria-pressed="false">ENTER PLANET MODE ↗</button>
   <div class="readout">FIELD DENSITY&nbsp; 1.8K<br>PHASE&nbsp; <span id="phase">STABLE</span><br>ORBIT&nbsp; <span id="orbit">MANUAL</span></div>
   <div class="crosshair" aria-hidden="true"></div>
-  <div hidden aria-hidden="true"><button id="enter"></button><button id="reform"></button><span id="specimen">01 / Glass core</span></div>
+  <div hidden aria-hidden="true"><button id="burst"></button><button id="palette"></button><button id="particles"></button><button id="autopilot"></button><button id="fullscreen"></button><button id="enter"></button><button id="reform"></button><span id="specimen">01 / Glass core</span></div>
 
 
   <nav class="nav wrap">
@@ -271,6 +273,12 @@ const observer = new IntersectionObserver(entries => {
     import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js';
     import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js';
 
+    const planetModeToggle=document.querySelector('#planetModeToggle');
+    planetModeToggle.addEventListener('click',()=>{
+      const active=document.body.classList.toggle('planet-mode');
+      planetModeToggle.textContent=active?'EXIT PLANET MODE ↗':'ENTER PLANET MODE ↗';
+      planetModeToggle.setAttribute('aria-pressed',String(active));
+    });
     const canvas=document.querySelector('#scene');
     const renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance'});
     renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.25:1.75));renderer.setSize(innerWidth,innerHeight);
@@ -358,7 +366,7 @@ const observer = new IntersectionObserver(entries => {
     document.querySelector('#fullscreen').addEventListener('click',()=>{
       if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();
     });
-    addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();cosmicBurst()}if(e.key.toLowerCase()==='c')document.querySelector('#palette').click();if(e.key.toLowerCase()==='p')document.querySelector('#particles').click()});
+    addEventListener('keydown',e=>{if(e.code==='Space'&&!document.body.classList.contains('planet-mode')){e.preventDefault();cosmicBurst()}});
     const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.42,.65,.78));
     const pointer=new THREE.Vector2(),target=new THREE.Vector2(),clock=new THREE.Clock();let zoom=0,mode=0,drag=false,px=0,py=0;
     addEventListener('pointermove',e=>{pointer.x=(e.clientX/innerWidth-.5)*2;pointer.y=-(e.clientY/innerHeight-.5)*2;if(drag){world.rotation.y+=(e.clientX-px)*.004;world.rotation.x+=(e.clientY-py)*.004}px=e.clientX;py=e.clientY});
