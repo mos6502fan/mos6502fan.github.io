@@ -33,6 +33,9 @@
     .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.about-card{border:1px solid var(--line);border-radius:14px;padding:24px;background:rgba(16,20,28,.7)}.about-card h3{margin:0 0 12px;font-size:17px;letter-spacing:-.04em}.about-card p{color:#9da7b7;font-size:13px;line-height:1.9;margin:0}.skill-list{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}.skill{padding:8px 11px;border:1px solid var(--line);border-radius:7px;font:11px var(--mono);color:#c3ccd8}
     .contact{padding:34px;border:1px solid rgba(148,247,197,.22);border-radius:17px;background:radial-gradient(ellipse at 100% 0,rgba(148,247,197,.1),transparent 50%),#10151c;display:flex;justify-content:space-between;align-items:center;gap:20px}.contact h2{font-size:clamp(27px,4vw,39px);letter-spacing:-.06em;margin:7px 0}.contact p{font-size:13px;color:var(--muted);margin:0}
     footer{border-top:1px solid var(--line);padding:24px 0 32px;color:#687386;font:10px var(--mono);display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.footer-links{display:flex;gap:17px}.footer-links a:hover{color:var(--mint)}
+    .social-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    .social-links a{display:inline-flex;padding:9px 13px;border:1px solid var(--line);border-radius:7px;background:rgba(255,255,255,.025);font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#cbd2d3;transition:border-color .2s,color .2s,background .2s}
+    .social-links a:hover{border-color:rgba(166,217,197,.55);color:#eafff6;background:rgba(166,217,197,.08)}
     .api-status{display:inline-flex;align-items:center;gap:7px}.api-dot{width:6px;height:6px;background:var(--mint);border-radius:50%}.api-dot.off{background:#e8ae68}
     .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}.reveal.visible{opacity:1;transform:none}
     @media(max-width:760px){.hero{grid-template-columns:1fr;padding:70px 0 35px;gap:10px}.hero-visual{height:300px;transform:scale(.82)}.stats{grid-template-columns:repeat(2,1fr);padding-bottom:50px}.project-grid{grid-template-columns:1fr}.about-grid{grid-template-columns:1fr}.nav-links{gap:14px}.nav-links a:not(.nav-cta){display:none}.section-head{align-items:start;flex-direction:column}.contact{align-items:flex-start;flex-direction:column}}
@@ -160,10 +163,10 @@
     </section>
 
     <section id="contact">
-      <div class="contact reveal"><div><div class="section-kicker">Have an idea?</div><h2>Let's make something cool.</h2><p>Find me on GitHub — open to interesting projects and experiments.</p></div><a class="btn btn-primary" href="https://github.com/mos6502fan" target="_blank" rel="noopener noreferrer">Say hello on GitHub ↗</a></div>
+      <div class="contact reveal"><div><div class="section-kicker">Have an idea?</div><h2>Let's make something cool.</h2><p>Find me across the web — open to interesting projects and experiments.</p><div class="social-links"><a href="https://www.youtube.com/@9-chaan" target="_blank" rel="noopener noreferrer">YouTube ↗</a><a href="https://steamcommunity.com/id/NeinChan/" target="_blank" rel="noopener noreferrer">Steam ↗</a><a href="https://github.com/mos6502fan" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></div><a class="btn btn-primary" href="https://github.com/mos6502fan" target="_blank" rel="noopener noreferrer">Say hello ↗</a></div>
     </section>
   </main>
-  <footer class="wrap"><span>© <span id="year"></span> 9-chan · Built with curiosity.</span><span class="api-status"><i class="api-dot" id="apiDot"></i><span id="apiStatus">Connecting to GitHub API…</span></span><div class="footer-links"><a href="https://github.com/mos6502fan" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="#top">Back to top ↑</a></div></footer>
+  <footer class="wrap"><span>© <span id="year"></span> 9-chan · Built with curiosity.</span><span class="api-status"><i class="api-dot" id="apiDot"></i><span id="apiStatus">Connecting to GitHub API…</span></span><div class="footer-links"><a href="https://www.youtube.com/@9-chaan" target="_blank" rel="noopener noreferrer">YouTube ↗</a><a href="https://steamcommunity.com/id/NeinChan/" target="_blank" rel="noopener noreferrer">Steam ↗</a><a href="https://github.com/mos6502fan" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="#top">Back to top ↑</a></div></footer>
 
   <script>
     const USER = 'mos6502fan';
@@ -262,7 +265,7 @@
 
     const canvas=document.querySelector('#scene');
     const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
-    renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.25:1.75));renderer.setSize(innerWidth,innerHeight);
     renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
     const scene=new THREE.Scene();scene.background=new THREE.Color(0x08090b);scene.fog=new THREE.FogExp2(0x08090b,.035);
     const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);camera.position.set(0,0,9);
@@ -290,12 +293,12 @@
 
     const rings=new THREE.Group();world.add(rings);
     for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(2.05+i*.17,.0035,8,220),new THREE.MeshBasicMaterial({color:i===1?0xc6d9df:0x728a99,transparent:true,opacity:.42-i*.08}));ring.rotation.set(.7+i*.43,.3+i*.65,.2);rings.add(ring)}
-    const count=1800,positions=new Float32Array(count*3),sizes=new Float32Array(count);
+    const count=innerWidth<700?850:1400,positions=new Float32Array(count*3),sizes=new Float32Array(count);
     for(let i=0;i<count;i++){const r=4+Math.random()*19,a=Math.random()*Math.PI*2,b=Math.acos(2*Math.random()-1);positions[i*3]=r*Math.sin(b)*Math.cos(a);positions[i*3+1]=r*Math.cos(b);positions[i*3+2]=r*Math.sin(b)*Math.sin(a);sizes[i]=Math.random()}
     const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
     const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xb8c8d2,size:.018,transparent:true,opacity:.7,sizeAttenuation:true}));scene.add(stars);
-    const dustGeo=new THREE.BufferGeometry(),dustPos=new Float32Array(420*3);
-    for(let i=0;i<420;i++){dustPos[i*3]=(Math.random()-.5)*12;dustPos[i*3+1]=(Math.random()-.5)*9;dustPos[i*3+2]=(Math.random()-.5)*8}
+    const dustCount=innerWidth<700?220:320;const dustGeo=new THREE.BufferGeometry(),dustPos=new Float32Array(dustCount*3);
+    for(let i=0;i<dustCount;i++){dustPos[i*3]=(Math.random()-.5)*12;dustPos[i*3+1]=(Math.random()-.5)*9;dustPos[i*3+2]=(Math.random()-.5)*8}
     dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xa6c8d4,size:.025,transparent:true,opacity:.38}));scene.add(dust);
 
 
@@ -355,9 +358,10 @@
     addEventListener('wheel',e=>{zoom=THREE.MathUtils.clamp(zoom+e.deltaY*.003,-2,4)},{passive:true});
     document.querySelector('#reform').addEventListener('click',()=>{mode=(mode+1)%3;document.querySelector('#specimen').textContent=['01 / Glass core','02 / Dark matter','03 / Frozen light'][mode];glass.color.setHex([0xc9e0e8,0x7d91a8,0xe5d9c5][mode]);glass.roughness=[.08,.22,.035][mode];inner.material.color.setHex([0x9ec8d4,0x25313c,0xe5c6a0][mode])});
     document.querySelector('#enter').addEventListener('click',()=>{zoom=zoom>1?0:3;document.querySelector('#enter').textContent=zoom>1?'Return to surface ↗':'Enter the void ↗'});
-    function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();target.lerp(pointer,.035);coreGroup.rotation.y+=.002;coreGroup.rotation.x+=.0012;coreGroup.rotation.y+=target.x*.0009;coreGroup.rotation.x+=target.y*.0006;core.scale.setScalar(1+Math.sin(t*.7)*.012);inner.rotation.y=-t*.16;inner.rotation.x=t*.1;wire.rotation.y=-t*.05;rings.rotation.y=t*.035;rings.rotation.x=Math.sin(t*.12)*.08;satelliteData.forEach(p=>{p.angle+=p.speed*.006*(autoPilot?2.8:1);p.mesh.position.set(Math.cos(p.angle)*p.radius,Math.sin(p.angle*1.1+p.tilt)*.38,Math.sin(p.angle)*p.radius*.72)});if(autoPilot){world.rotation.y+=.0018;world.rotation.x+=Math.sin(t*.18)*.0005}if(pulseLife>0){pulseLife=Math.max(0,pulseLife-.018);pulse.scale.setScalar(1+(1-pulseLife)*3.2);pulseMaterial.opacity=pulseLife*.9;}stars.rotation.y=t*.003;dust.rotation.y=-t*.008;world.rotation.y+=(target.x*.12-world.rotation.y)*.012;world.rotation.x+=(target.y*.08-world.rotation.x)*.012;camera.position.z+=(9-zoom-camera.position.z)*.035;composer.render()}
+    function animate(){if(document.hidden)return;requestAnimationFrame(animate);const t=clock.getElapsedTime();target.lerp(pointer,.035);coreGroup.rotation.y+=.002;coreGroup.rotation.x+=.0012;coreGroup.rotation.y+=target.x*.0009;coreGroup.rotation.x+=target.y*.0006;core.scale.setScalar(1+Math.sin(t*.7)*.012);inner.rotation.y=-t*.16;inner.rotation.x=t*.1;wire.rotation.y=-t*.05;rings.rotation.y=t*.035;rings.rotation.x=Math.sin(t*.12)*.08;satelliteData.forEach(p=>{p.angle+=p.speed*.006*(autoPilot?2.8:1);p.mesh.position.set(Math.cos(p.angle)*p.radius,Math.sin(p.angle*1.1+p.tilt)*.38,Math.sin(p.angle)*p.radius*.72)});if(autoPilot){world.rotation.y+=.0018;world.rotation.x+=Math.sin(t*.18)*.0005}if(pulseLife>0){pulseLife=Math.max(0,pulseLife-.018);pulse.scale.setScalar(1+(1-pulseLife)*3.2);pulseMaterial.opacity=pulseLife*.9;}stars.rotation.y=t*.003;dust.rotation.y=-t*.008;world.rotation.y+=(target.x*.12-world.rotation.y)*.012;world.rotation.x+=(target.y*.08-world.rotation.x)*.012;camera.position.z+=(9-zoom-camera.position.z)*.035;composer.render()}
     animate();
-    addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight)});
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)animate()});
+    addEventListener("resize",()=>{renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.25:1.75));camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight)});
   </script>
 </body>
 </html>
