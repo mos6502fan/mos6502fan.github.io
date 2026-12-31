@@ -197,24 +197,6 @@
       <div class="hero-visual" aria-label="Interactive three-dimensional geometric object"><div class="orbit"></div><div class="orbit two"></div><div class="scene3d" id="scene3d"><div class="scene-ring"></div><div class="scene-ring r2"></div><div class="cube"><div class="face front"></div><div class="face back"></div><div class="face right"></div><div class="face left"></div><div class="face top"></div><div class="face bottom"></div><div class="cube-core"></div></div><span class="scene-particle"></span></div><div class="visual-label">INTERACTIVE_3D // ENABLED</div></div>
     </header>
 
-    <div class="stats" aria-label="GitHub statistics">
-      <div class="stat"><div class="stat-top"><span>Repositories</span><span>01 /</span></div><div class="stat-value" data-count="repos">—</div></div>
-      <div class="stat"><div class="stat-top"><span>Total stars</span><span>02 /</span></div><div class="stat-value" data-count="stars">—</div></div>
-      <div class="stat"><div class="stat-top"><span>Followers</span><span>03 /</span></div><div class="stat-value" data-count="followers">—</div></div>
-      <div class="stat"><div class="stat-top"><span>Profile views</span><span>04 /</span></div><div class="stat-value" data-count="views">—</div></div>
-    </div>
-
-
-    <section id="latest-video">
-      <div class="section-head reveal"><div><div class="section-kicker">FROM THE CHANNEL / YOUTUBE</div><h2 class="section-title">Latest transmission<span style="color:var(--mint)">.</span></h2></div><div class="section-note">RECENT UPLOAD</div></div>
-      <article class="video-feature reveal">
-        <div class="video-frame" id="latestVideoFrame">
-          <div class="video-placeholder" id="videoPlaceholder"><span class="video-orbit"></span><span class="video-play">▶</span><span class="mono">OPEN CHANNEL TO WATCH RECENT UPLOADS</span></div>
-        </div>
-        <div class="video-meta"><div><div class="section-kicker" id="videoStatus">CHANNEL / 9-CHAN</div><h3 id="latestVideoTitle">Explore the latest uploads</h3><p>Watch the newest upload from 9-chan without leaving the portfolio.</p></div><a class="btn btn-secondary" id="channelVideos" href="https://www.youtube.com/@9-chaan/videos" target="_blank" rel="noopener noreferrer">All videos ↗</a></div>
-      </article>
-    </section>
-
     <section id="projects">
       <div class="section-head reveal"><div><div class="section-kicker">SELECTED WORK / 2026</div><h2 class="section-title">Selected projects<span style="color:var(--mint)">.</span></h2></div><div class="section-note">FOUR PROJECTS / HAND-PICKED</div></div>
       <div class="project-grid">
@@ -237,58 +219,9 @@
       <div class="contact reveal"><div><div class="section-kicker">Have an idea?</div><h2>Let's make something cool.</h2><p>Find me across the web — open to interesting projects and experiments.</p><div class="social-links"><a href="https://www.youtube.com/@9-chaan" target="_blank" rel="noopener noreferrer">YouTube ↗</a><a href="https://steamcommunity.com/id/NeinChan/" target="_blank" rel="noopener noreferrer">Steam ↗</a><a href="https://github.com/mos6502fan" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></div><a class="btn btn-primary" href="https://github.com/mos6502fan" target="_blank" rel="noopener noreferrer">Say hello ↗</a></div>
     </section>
   </main>
-  <footer class="wrap"><span>© <span id="year"></span> 9-chan · Built with curiosity.</span><span class="api-status"><i class="api-dot" id="apiDot"></i><span id="apiStatus">Connecting to GitHub API…</span></span><div class="footer-links"><a href="https://www.youtube.com/@9-chaan" target="_blank" rel="noopener noreferrer">YouTube ↗</a><a href="https://steamcommunity.com/id/NeinChan/" target="_blank" rel="noopener noreferrer">Steam ↗</a><a href="https://github.com/mos6502fan" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="#top">Back to top ↑</a></div></footer>
+  <footer class="wrap"><span>© <span id="year"></span> 9-chan · Built with curiosity.</span><div class="footer-links"><a href="https://www.youtube.com/@9-chaan" target="_blank" rel="noopener noreferrer">YouTube ↗</a><a href="https://steamcommunity.com/id/NeinChan/" target="_blank" rel="noopener noreferrer">Steam ↗</a><a href="https://github.com/mos6502fan" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="#top">Back to top ↑</a></div></footer>
 
   <script>
-    const USER = 'mos6502fan';
-    const numberFormat = new Intl.NumberFormat('en');
-    function animateNumber(el, target) {
-      const duration = 950, start = performance.now();
-      const from = 0;
-      function frame(now) {
-        const progress = Math.min((now - start) / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 4);
-        el.textContent = numberFormat.format(Math.round(from + (target - from) * eased));
-        if (progress < 1) requestAnimationFrame(frame);
-      }
-      requestAnimationFrame(frame);
-    }
-    function setStat(key, value) {
-      const el = document.querySelector('[data-count="' + key + '"]');
-      if (el && Number.isFinite(Number(value))) animateNumber(el, Number(value));
-    }
-    async function loadGithubStats() {
-      const status = document.getElementById('apiStatus');
-      const dot = document.getElementById('apiDot');
-      try {
-        const [userRes, reposRes] = await Promise.all([
-          fetch('https://api.github.com/users/' + USER),
-          fetch('https://api.github.com/users/' + USER + '/repos?per_page=100&type=owner&sort=updated')
-        ]);
-        if (!userRes.ok || !reposRes.ok) throw new Error('GitHub API unavailable');
-        const [user, repos] = await Promise.all([userRes.json(), reposRes.json()]);
-        setStat('repos', user.public_repos);
-        setStat('followers', user.followers);
-        setStat('stars', repos.reduce((sum, repo) => sum + repo.stargazers_count, 0));
-        repos.forEach(repo => {
-          document.querySelectorAll('[data-repo="' + repo.name + '"]').forEach(el => {
-            el.textContent = '☆ ' + numberFormat.format(repo.stargazers_count) + ' stars';
-          });
-        });
-        status.textContent = 'GitHub data live · updated just now';
-      } catch (error) {
-        status.textContent = 'GitHub stats temporarily unavailable';
-        dot.classList.add('off');
-        document.querySelectorAll('[data-count]').forEach(el => { if (el.textContent === '—') el.textContent = '—'; });
-      }
-    }
-    function loadViews() {
-      const el = document.querySelector('[data-count="views"]');
-      if (el) {
-        el.textContent = '—';
-        el.title = 'Visitor counter is currently disabled';
-      }
-    }
     const scene = document.getElementById('scene3d');
     if (scene && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const visual = scene.closest('.hero-visual');
@@ -317,21 +250,8 @@
     updateInterfaceScroll();
 
 
-    function loadLatestVideo(){
-      const title=document.getElementById('latestVideoTitle');
-      const status=document.getElementById('videoStatus');
-      const placeholder=document.getElementById('videoPlaceholder');
-      if(title)title.textContent='Explore the latest uploads';
-      if(status)status.textContent='CHANNEL / 9-CHAN';
-      if(placeholder)placeholder.innerHTML='<span class="video-orbit"></span><span class="video-play">▶</span><span class="mono">OPEN CHANNEL TO WATCH RECENT UPLOADS</span>';
-    }
-
-
     document.getElementById('year').textContent = new Date().getFullYear();
-    loadGithubStats();
-    loadViews();
-
-    const observer = new IntersectionObserver(entries => {
+const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add('visible');
