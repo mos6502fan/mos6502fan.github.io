@@ -104,9 +104,57 @@
     @media(max-width:700px){.toolbox{right:12px;top:88px;gap:5px}.toolbox button{min-width:116px;padding:8px;font-size:8px}.readout{display:none}.crosshair{display:none}}
     @media(prefers-reduced-motion:reduce){.flash.pop{animation:none}}
 
+  
+    /* Extended VOID interface layer */
+    html{scrollbar-color:#465b58 #08090b;scrollbar-width:thin}
+    ::selection{background:rgba(166,217,197,.28);color:#f2fff9}
+    .scroll-progress{position:fixed;left:0;top:0;width:100%;height:2px;z-index:40;background:rgba(255,255,255,.035);pointer-events:none}
+    .scroll-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,#789e94,#d4eee3);box-shadow:0 0 12px rgba(166,217,197,.6);transform-origin:left}
+    .system-tag{position:fixed;left:28px;top:104px;z-index:3;display:flex;align-items:center;gap:9px;color:rgba(195,215,220,.55);font:8px var(--mono);letter-spacing:.16em;text-transform:uppercase;pointer-events:none}
+    .system-tag:before{content:"";width:20px;height:1px;background:rgba(166,217,197,.55)}
+    .nav{border-bottom-color:rgba(225,235,238,.17)}
+    .brand{transition:opacity .2s}.brand:hover{opacity:.7}
+    .nav-links a{transition:color .2s,opacity .2s}
+    .nav-links a:not(.nav-cta):after{content:"";display:block;width:0;height:1px;background:var(--mint);transition:width .25s}
+    .nav-links a:not(.nav-cta):hover:after{width:100%}
+    .hero{isolation:isolate}
+    .hero:after{content:"";position:absolute;left:0;bottom:40px;width:100%;height:1px;background:linear-gradient(90deg,rgba(166,217,197,.24),transparent 72%);pointer-events:none}
+    .hero h1{max-width:760px;text-wrap:balance}
+    .hero h1 .accent{background:linear-gradient(110deg,#e7e9e5 5%,#9fc8b9 52%,#829aa2 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .hero-copy strong{color:#e9f2ed!important}
+    .hero-actions .btn-primary{box-shadow:0 0 0 rgba(166,217,197,0);transition:transform .25s,box-shadow .25s,background .25s}
+    .hero-actions .btn-primary:hover{box-shadow:0 8px 32px rgba(166,217,197,.13);background:#f4f6f1}
+    .project{isolation:isolate;transition:transform .3s ease,border-color .3s ease,background .3s ease}
+    .project:before{content:"";position:absolute;inset:0;opacity:0;pointer-events:none;background:linear-gradient(120deg,rgba(166,217,197,.055),transparent 48%);transition:opacity .3s}
+    .project:hover:before{opacity:1}
+    .project h3{transition:transform .3s,color .3s}
+    .project:hover h3{transform:translateX(4px);color:#f4f8f5}
+    .project-index{color:#7d8b8b}
+    .project-foot{letter-spacing:.1em}
+    .about-card,.contact{transition:border-color .25s,background .25s}
+    .about-card:hover{border-color:rgba(166,217,197,.3)}
+    .skill{transition:border-color .2s,color .2s,background .2s}
+    .skill:hover{border-color:rgba(166,217,197,.4);color:#e5f4ed;background:rgba(166,217,197,.06)}
+    .social-links a{letter-spacing:.12em}
+    .social-links a:hover{transform:translateY(-2px)}
+    .back-top{position:fixed;right:28px;bottom:26px;z-index:15;width:40px;height:40px;display:grid;place-items:center;border:1px solid rgba(166,217,197,.3);background:rgba(9,13,15,.78);backdrop-filter:blur(14px);color:#c8e5d8;font:16px var(--mono);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .25s,transform .25s,visibility .25s,border-color .2s;cursor:pointer}
+    .back-top.visible{opacity:1;visibility:visible;transform:none}
+    .back-top:hover{border-color:rgba(166,217,197,.8);background:rgba(166,217,197,.1)}
+    .readout{border-left:1px solid rgba(166,217,197,.2);padding-left:12px}
+    .toolbox button{transition:background .2s,border-color .2s,color .2s,transform .2s}
+    .toolbox button:hover{transform:translateX(-3px)}
+    .section-head{position:relative}
+    .section-head:after{content:"";height:1px;flex:1;max-width:150px;margin:0 0 12px;background:linear-gradient(90deg,rgba(166,217,197,.3),transparent)}
+    footer{align-items:center}
+    @media(max-width:760px){.system-tag{display:none}.hero:after{bottom:18px}.back-top{right:14px;bottom:14px;width:36px;height:36px}.section-head:after{display:none}.toolbox button:hover{transform:none}}
+    @media(prefers-reduced-motion:reduce){.project,.project h3,.back-top,.skill,.social-links a{transition:none!important}}
+
   </style>
 </head>
 <body>
+  <div class="scroll-progress" aria-hidden="true"><i id="scrollProgress"></i></div>
+  <div class="system-tag">PERSONAL ARCHIVE / 09</div>
+  <button class="back-top" id="backTop" aria-label="Back to top" title="Back to top">↑</button>
   <canvas id="scene" aria-label="Interactive Three.js scene"></canvas>
   <div class="grain" aria-hidden="true"></div>
   <div class="flash" id="flash"></div>
@@ -239,6 +287,22 @@
       });
       visual.addEventListener('pointerleave', () => { scene.style.transform = ''; });
     }
+
+    // Lightweight interface telemetry: reading progress and quick navigation.
+    const progressBar=document.getElementById('scrollProgress');
+    const backTop=document.getElementById('backTop');
+    let scrollTick=false;
+    function updateInterfaceScroll(){
+      const max=document.documentElement.scrollHeight-innerHeight;
+      const ratio=max>0?scrollY/max:0;
+      if(progressBar)progressBar.style.width=(ratio*100).toFixed(2)+'%';
+      if(backTop)backTop.classList.toggle('visible',scrollY>520);
+      scrollTick=false;
+    }
+    addEventListener('scroll',()=>{if(!scrollTick){requestAnimationFrame(updateInterfaceScroll);scrollTick=true}},{passive:true});
+    backTop?.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+    updateInterfaceScroll();
+
     document.getElementById('year').textContent = new Date().getFullYear();
     loadGithubStats();
     loadViews();
