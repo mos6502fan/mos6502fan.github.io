@@ -282,21 +282,11 @@
         document.querySelectorAll('[data-count]').forEach(el => { if (el.textContent === '—') el.textContent = '—'; });
       }
     }
-    async function loadViews() {
+    function loadViews() {
       const el = document.querySelector('[data-count="views"]');
-      try {
-        const key = 'portfolio-view-counted';
-        const action = sessionStorage.getItem(key) ? 'get' : 'up';
-        const response = await fetch('https://api.counterapi.dev/v1/mos6502fan-portfolio/visits/' + action);
-        if (!response.ok) throw new Error('Counter unavailable');
-        const data = await response.json();
-        if (action === 'up') sessionStorage.setItem(key, '1');
-        const count = data.count ?? data.value ?? data;
-        if (Number.isFinite(Number(count))) setStat('views', Number(count));
-        else throw new Error('Unexpected counter response');
-      } catch (error) {
+      if (el) {
         el.textContent = '—';
-        el.title = 'Visitor counter temporarily unavailable';
+        el.title = 'Visitor counter is currently disabled';
       }
     }
     const scene = document.getElementById('scene3d');
@@ -327,34 +317,15 @@
     updateInterfaceScroll();
 
 
-    async function loadLatestVideo(){
+    function loadLatestVideo(){
       const title=document.getElementById('latestVideoTitle');
       const status=document.getElementById('videoStatus');
-      const frame=document.getElementById('latestVideoFrame');
-      const feed='https://www.youtube.com/feeds/videos.xml?user=9-chaan';
-      try{
-        const endpoint='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed);
-        const response=await fetch(endpoint);
-        if(!response.ok)throw new Error('Feed unavailable');
-        const data=await response.json();
-        const item=data.items?.[0];
-        const videoId=item?.guid?.match(/yt:video:([\w-]+)/)?.[1]||item?.link?.match(/[?&]v=([\w-]+)/)?.[1];
-        if(!videoId)throw new Error('No public uploads found');
-        title.textContent=item.title||'Latest video';
-        status.textContent='LATEST UPLOAD / '+new Date(item.pubDate).toLocaleDateString();
-        const iframe=document.createElement('iframe');
-        iframe.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(videoId)+'?rel=0';
-        iframe.title=item.title||'Latest 9-chan video';
-        iframe.loading='lazy';iframe.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';iframe.allowFullscreen=true;
-        frame.replaceChildren(iframe);
-      }catch(error){
-        title.textContent='Explore the latest uploads';
-        status.textContent='CHANNEL / 9-CHAN';
-        const placeholder=document.getElementById('videoPlaceholder');
-        if(placeholder)placeholder.innerHTML='<span class="video-orbit"></span><span class="video-play">▶</span><span class="mono">OPEN CHANNEL TO WATCH RECENT UPLOADS</span>';
-      }
+      const placeholder=document.getElementById('videoPlaceholder');
+      if(title)title.textContent='Explore the latest uploads';
+      if(status)status.textContent='CHANNEL / 9-CHAN';
+      if(placeholder)placeholder.innerHTML='<span class="video-orbit"></span><span class="video-play">▶</span><span class="mono">OPEN CHANNEL TO WATCH RECENT UPLOADS</span>';
     }
-    loadLatestVideo();
+
 
     document.getElementById('year').textContent = new Date().getFullYear();
     loadGithubStats();
@@ -476,7 +447,8 @@
     document.querySelector('#reform').addEventListener('click',()=>{mode=(mode+1)%3;document.querySelector('#specimen').textContent=['01 / Glass core','02 / Dark matter','03 / Frozen light'][mode];glass.color.setHex([0xc9e0e8,0x7d91a8,0xe5d9c5][mode]);glass.roughness=[.08,.22,.035][mode];inner.material.color.setHex([0x9ec8d4,0x25313c,0xe5c6a0][mode])});
     document.querySelector('#enter').addEventListener('click',()=>{zoom=zoom>1?0:3;document.querySelector('#enter').textContent=zoom>1?'Return to surface ↗':'Enter the void ↗'});
     let qualityTier=-1;
-    function updateRenderQuality(){const close=camera.position.z<6.2;const tier=close?1:0;if(tier===qualityTier)return;qualityTier=tier;const dpr=Math.min(devicePixelRatio,innerWidth<700?(close ? .85 : 1.15):(close ? 1.1 : 1.5));renderer.setPixelRatio(dpr);renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);composer.passes[1].strength=close ? .24 : .42;}\n    function animate(){if(document.hidden)return;requestAnimationFrame(animate);const t=clock.getElapsedTime();target.lerp(pointer,.035);coreGroup.rotation.y+=.002;coreGroup.rotation.x+=.0012;coreGroup.rotation.y+=target.x*.0009;coreGroup.rotation.x+=target.y*.0006;core.scale.setScalar(1+Math.sin(t*.7)*.012);inner.rotation.y=-t*.16;inner.rotation.x=t*.1;wire.rotation.y=-t*.05;rings.rotation.y=t*.035;rings.rotation.x=Math.sin(t*.12)*.08;satelliteData.forEach(p=>{p.angle+=p.speed*.006*(autoPilot?2.8:1);p.mesh.position.set(Math.cos(p.angle)*p.radius,Math.sin(p.angle*1.1+p.tilt)*.38,Math.sin(p.angle)*p.radius*.72)});if(autoPilot){world.rotation.y+=.0018;world.rotation.x+=Math.sin(t*.18)*.0005}if(pulseLife>0){pulseLife=Math.max(0,pulseLife-.018);pulse.scale.setScalar(1+(1-pulseLife)*3.2);pulseMaterial.opacity=pulseLife*.9;}stars.rotation.y=t*.003;dust.rotation.y=-t*.008;world.rotation.y+=(target.x*.12-world.rotation.y)*.012;world.rotation.x+=(target.y*.08-world.rotation.x)*.012;camera.position.z+=(9-zoom-camera.position.z)*.035;updateRenderQuality();composer.render()}
+    function updateRenderQuality(){const close=camera.position.z<6.2;const tier=close?1:0;if(tier===qualityTier)return;qualityTier=tier;const dpr=Math.min(devicePixelRatio,innerWidth<700?(close ? .85 : 1.15):(close ? 1.1 : 1.5));renderer.setPixelRatio(dpr);renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);composer.passes[1].strength=close ? .24 : .42;}
+    function animate(){if(document.hidden)return;requestAnimationFrame(animate);const t=clock.getElapsedTime();target.lerp(pointer,.035);coreGroup.rotation.y+=.002;coreGroup.rotation.x+=.0012;coreGroup.rotation.y+=target.x*.0009;coreGroup.rotation.x+=target.y*.0006;core.scale.setScalar(1+Math.sin(t*.7)*.012);inner.rotation.y=-t*.16;inner.rotation.x=t*.1;wire.rotation.y=-t*.05;rings.rotation.y=t*.035;rings.rotation.x=Math.sin(t*.12)*.08;satelliteData.forEach(p=>{p.angle+=p.speed*.006*(autoPilot?2.8:1);p.mesh.position.set(Math.cos(p.angle)*p.radius,Math.sin(p.angle*1.1+p.tilt)*.38,Math.sin(p.angle)*p.radius*.72)});if(autoPilot){world.rotation.y+=.0018;world.rotation.x+=Math.sin(t*.18)*.0005}if(pulseLife>0){pulseLife=Math.max(0,pulseLife-.018);pulse.scale.setScalar(1+(1-pulseLife)*3.2);pulseMaterial.opacity=pulseLife*.9;}stars.rotation.y=t*.003;dust.rotation.y=-t*.008;world.rotation.y+=(target.x*.12-world.rotation.y)*.012;world.rotation.x+=(target.y*.08-world.rotation.x)*.012;camera.position.z+=(9-zoom-camera.position.z)*.035;updateRenderQuality();composer.render()}
     animate();
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)animate()});
     addEventListener("resize",()=>{renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.25:1.75));camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight)});
