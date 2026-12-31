@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090b10">
-  <meta name="description" content="The portfolio of mos6502fan — independent developer building software, games and experiments.">
-  <title>mos6502fan — Developer & Creator</title>
+  <meta name="description" content="The portfolio of 9-chan — independent developer building software, games and experiments.">
+  <title>9-chan — Developer & Creator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -78,19 +78,55 @@
     @media(max-width:760px){.hero{grid-template-columns:1fr;min-height:0;padding:72px 0 40px}.hero-visual{height:320px}.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}}
     @media(prefers-reduced-motion:reduce){.cube{animation:none}}
 
+  
+    /* Exact Three.js scene from the test project */
+    body{background:#08090b}
+    body:before{display:none}
+    #scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;pointer-events:auto}
+    .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.11;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E")}
+    .wrap,main,footer{position:relative;z-index:2}
+    .nav{background:rgba(8,9,11,.72)}
+    .hero-visual{display:none!important}
+    .toolbox{position:fixed;right:42px;top:104px;z-index:12;display:flex;flex-direction:column;gap:7px;pointer-events:auto}
+    .toolbox button{min-width:145px;text-align:left;padding:10px 12px;color:#cbd2d3;background:rgba(12,17,21,.58);border:1px solid rgba(190,220,230,.18);backdrop-filter:blur(12px);font:9px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer}
+    .toolbox button:hover,.toolbox button.active{background:rgba(166,217,197,.16);border-color:rgba(166,217,197,.6);color:#eafff6}
+    .toolbox button span{float:right;color:#86b9aa}
+    .readout{position:fixed;left:28px;bottom:25px;z-index:3;font:9px 'DM Mono',monospace;letter-spacing:.12em;color:rgba(195,215,220,.62);line-height:2;pointer-events:none}
+    .flash{position:fixed;inset:0;z-index:11;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(190,240,255,.22),transparent 55%);opacity:0}
+    .flash.pop{animation:flashpop .7s ease-out}
+    @keyframes flashpop{0%{opacity:1}100%{opacity:0}}
+    .crosshair{position:fixed;left:50%;top:50%;width:30px;height:30px;transform:translate(-50%,-50%);border:1px solid rgba(255,255,255,.13);border-radius:50%;pointer-events:none;z-index:1}
+    .crosshair:before,.crosshair:after{content:"";position:absolute;background:rgba(255,255,255,.25)}
+    .crosshair:before{width:1px;height:42px;left:14px;top:-7px}.crosshair:after{height:1px;width:42px;top:14px;left:-7px}
+    @media(max-width:700px){.toolbox{right:12px;top:88px;gap:5px}.toolbox button{min-width:116px;padding:8px;font-size:8px}.readout{display:none}.crosshair{display:none}}
+    @media(prefers-reduced-motion:reduce){.flash.pop{animation:none}}
+
   </style>
 </head>
 <body>
+  <canvas id="scene" aria-label="Interactive Three.js scene"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="flash" id="flash"></div>
+  <div class="toolbox" aria-label="3D scene controls">
+    <button id="burst">01 / COSMIC BURST <span>↗</span></button>
+    <button id="palette">02 / SHIFT COLOR <span>◈</span></button>
+    <button id="particles" class="active">03 / PARTICLES <span>ON</span></button>
+    <button id="autopilot">04 / AUTOPILOT <span>OFF</span></button>
+    <button id="fullscreen">05 / FULLSCREEN <span>⤢</span></button>
+  </div>
+  <div class="readout">FIELD DENSITY&nbsp; 1.8K<br>PHASE&nbsp; <span id="phase">STABLE</span><br>ORBIT&nbsp; <span id="orbit">MANUAL</span></div>
+  <div class="crosshair" aria-hidden="true"></div>
+
   <nav class="nav wrap">
-    <a class="brand" href="#top"><img class="brand-mark" src="https://avatars.githubusercontent.com/u/279120234?v=4" alt="mos6502fan avatar"><span>mos6502fan<span style="color:var(--mint)">.</span></span></a>
+    <a class="brand" href="#top"><img class="brand-mark" src="https://avatars.githubusercontent.com/u/279120234?v=4" alt="9-chan avatar"><span>9-chan<span style="color:var(--mint)">.</span></span></a>
     <div class="nav-links"><a href="#projects">Projects</a><a href="#about">About</a><a href="#contact" class="nav-cta">Let's talk ↗</a></div>
   </nav>
   <main class="wrap" id="top">
     <header class="hero">
       <div>
-        <div class="profile-line"><img class="profile-avatar" src="https://avatars.githubusercontent.com/u/279120234?v=4" alt="mos6502fan profile avatar"><div class="profile-meta"><strong>mos6502fan</strong><span>Independent developer</span></div></div><div class="eyebrow"><span class="pulse"></span> Independent developer · Online</div>
+        <div class="profile-line"><img class="profile-avatar" src="https://avatars.githubusercontent.com/u/279120234?v=4" alt="9-chan profile avatar"><div class="profile-meta"><strong>9-chan</strong><span>Independent developer</span></div></div><div class="eyebrow"><span class="pulse"></span> Independent developer · Online</div>
         <h1>Building things<br>that feel <span class="accent">different.</span></h1>
-        <p class="hero-copy">Hey, I'm <strong style="color:#eef4f1">mos6502fan</strong> — an independent developer exploring software, games and the space between old-school computing and new ideas. I like making useful things, strange experiments and experiences worth remembering.</p>
+        <p class="hero-copy">Hey, I'm <strong style="color:#eef4f1">9-chan</strong> — an independent developer exploring software, games and the space between old-school computing and new ideas. I like making useful things, strange experiments and experiences worth remembering.</p>
         <div class="hero-actions"><a class="btn btn-primary" href="#projects">Explore my work <span>↘</span></a><a class="btn btn-secondary" href="https://github.com/mos6502fan" target="_blank" rel="noopener noreferrer">GitHub profile ↗</a></div>
       </div>
       <div class="hero-visual" aria-label="Interactive three-dimensional geometric object"><div class="orbit"></div><div class="orbit two"></div><div class="scene3d" id="scene3d"><div class="scene-ring"></div><div class="scene-ring r2"></div><div class="cube"><div class="face front"></div><div class="face back"></div><div class="face right"></div><div class="face left"></div><div class="face top"></div><div class="face bottom"></div><div class="cube-core"></div></div><span class="scene-particle"></span></div><div class="visual-label">INTERACTIVE_3D // ENABLED</div></div>
@@ -125,7 +161,7 @@
       <div class="contact reveal"><div><div class="section-kicker">Have an idea?</div><h2>Let's make something cool.</h2><p>Find me on GitHub — open to interesting projects and experiments.</p></div><a class="btn btn-primary" href="https://github.com/mos6502fan" target="_blank" rel="noopener noreferrer">Say hello on GitHub ↗</a></div>
     </section>
   </main>
-  <footer class="wrap"><span>© <span id="year"></span> mos6502fan · Built with curiosity.</span><span class="api-status"><i class="api-dot" id="apiDot"></i><span id="apiStatus">Connecting to GitHub API…</span></span><div class="footer-links"><a href="https://github.com/mos6502fan" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="#top">Back to top ↑</a></div></footer>
+  <footer class="wrap"><span>© <span id="year"></span> 9-chan · Built with curiosity.</span><span class="api-status"><i class="api-dot" id="apiDot"></i><span id="apiStatus">Connecting to GitHub API…</span></span><div class="footer-links"><a href="https://github.com/mos6502fan" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="#top">Back to top ↑</a></div></footer>
 
   <script>
     const USER = 'mos6502fan';
@@ -211,6 +247,115 @@
       });
     }, {threshold: .12});
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+  </script>
+
+<script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+    import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js';
+
+    const canvas=document.querySelector('#scene');
+    const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+    renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+    const scene=new THREE.Scene();scene.background=new THREE.Color(0x08090b);scene.fog=new THREE.FogExp2(0x08090b,.035);
+    const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);camera.position.set(0,0,9);
+    const world=new THREE.Group();scene.add(world);
+    scene.add(new THREE.HemisphereLight(0xb9d7e8,0x15131b,1.15));
+    const key=new THREE.DirectionalLight(0xe4f2ff,3.2);key.position.set(-4,5,6);scene.add(key);
+    const rim=new THREE.PointLight(0x8bc9d9,38,18);rim.position.set(4,-2,3);scene.add(rim);
+    const warm=new THREE.PointLight(0xd8a98c,22,15);warm.position.set(-4,-1,-3);scene.add(warm);
+
+    // Procedural environment gives the glass something to refract without external assets.
+    const envScene=new THREE.Scene();envScene.background=new THREE.Color(0x101923);
+    const envGeo=new THREE.SphereGeometry(30,32,24);const envMat=new THREE.MeshBasicMaterial({color:0x182630,side:THREE.BackSide});envScene.add(new THREE.Mesh(envGeo,envMat));
+    for(let i=0;i<9;i++){const light=new THREE.Mesh(new THREE.PlaneGeometry(5,.12),new THREE.MeshBasicMaterial({color:[0xb8e6ff,0xffffff,0x8da8c5][i%3]}));light.position.set(Math.sin(i*2.1)*12,Math.cos(i*1.7)*9,-8+i*1.5);light.rotation.z=i*.65;envScene.add(light)}
+    const pmrem=new THREE.PMREMGenerator(renderer);const env=pmrem.fromScene(envScene,.04).texture;scene.environment=env;envScene.clear();pmrem.dispose();
+
+    const coreGroup=new THREE.Group();world.add(coreGroup);
+    const geometry=new THREE.IcosahedronGeometry(1.48,5);
+    const position=geometry.attributes.position;
+    for(let i=0;i<position.count;i++){const v=new THREE.Vector3().fromBufferAttribute(position,i);const n=1+.025*Math.sin(v.x*8+v.y*5)*Math.cos(v.z*7)+.012*Math.sin(v.y*14);v.multiplyScalar(n);position.setXYZ(i,v.x,v.y,v.z)}
+    geometry.computeVertexNormals();
+    const glass=new THREE.MeshPhysicalMaterial({color:0xc9e0e8,metalness:.04,roughness:.08,transmission:1,thickness:1.8,ior:1.32,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.7});
+    const core=new THREE.Mesh(geometry,glass);coreGroup.add(core);
+    const inner=new THREE.Mesh(new THREE.IcosahedronGeometry(.67,4),new THREE.MeshStandardMaterial({color:0x9ec8d4,metalness:.8,roughness:.2,emissive:0x14252c,emissiveIntensity:.7}));coreGroup.add(inner);
+    const wire=new THREE.Mesh(new THREE.IcosahedronGeometry(1.57,2),new THREE.MeshBasicMaterial({color:0x9abac6,wireframe:true,transparent:true,opacity:.08}));coreGroup.add(wire);
+
+    const rings=new THREE.Group();world.add(rings);
+    for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(2.05+i*.17,.0035,8,220),new THREE.MeshBasicMaterial({color:i===1?0xc6d9df:0x728a99,transparent:true,opacity:.42-i*.08}));ring.rotation.set(.7+i*.43,.3+i*.65,.2);rings.add(ring)}
+    const count=1800,positions=new Float32Array(count*3),sizes=new Float32Array(count);
+    for(let i=0;i<count;i++){const r=4+Math.random()*19,a=Math.random()*Math.PI*2,b=Math.acos(2*Math.random()-1);positions[i*3]=r*Math.sin(b)*Math.cos(a);positions[i*3+1]=r*Math.cos(b);positions[i*3+2]=r*Math.sin(b)*Math.sin(a);sizes[i]=Math.random()}
+    const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+    const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xb8c8d2,size:.018,transparent:true,opacity:.7,sizeAttenuation:true}));scene.add(stars);
+    const dustGeo=new THREE.BufferGeometry(),dustPos=new Float32Array(420*3);
+    for(let i=0;i<420;i++){dustPos[i*3]=(Math.random()-.5)*12;dustPos[i*3+1]=(Math.random()-.5)*9;dustPos[i*3+2]=(Math.random()-.5)*8}
+    dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xa6c8d4,size:.025,transparent:true,opacity:.38}));scene.add(dust);
+
+
+    // Little orbiting artifacts make the specimen feel like a tiny solar system.
+    const satellites=new THREE.Group();world.add(satellites);
+    const satelliteMats=[new THREE.MeshStandardMaterial({color:0xb8e6ff,metalness:.8,roughness:.18,emissive:0x24485a,emissiveIntensity:.8}),new THREE.MeshStandardMaterial({color:0xe9c5a5,metalness:.72,roughness:.22,emissive:0x55301d,emissiveIntensity:.45})];
+    const satelliteData=[];
+    for(let i=0;i<7;i++){
+      const radius=.055+Math.random()*.09;
+      const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,2),satelliteMats[i%2]);
+      satellites.add(mesh);satelliteData.push({mesh,angle:i/7*Math.PI*2,radius:2.5+Math.random()*.65,speed:(.12+Math.random()*.2)*(i%2?1:-1),tilt:(Math.random()-.5)*1.5});
+    }
+    const orbitLine=new THREE.Mesh(new THREE.TorusGeometry(2.75,.004,6,180),new THREE.MeshBasicMaterial({color:0x8db9c4,transparent:true,opacity:.2}));
+    orbitLine.rotation.set(1.05,.35,.2);satellites.add(orbitLine);
+    const pulseGeometry=new THREE.TorusGeometry(1.7,.018,8,100);
+    const pulseMaterial=new THREE.MeshBasicMaterial({color:0xb9f3e1,transparent:true,opacity:0});
+    const pulse=new THREE.Mesh(pulseGeometry,pulseMaterial);pulse.rotation.x=Math.PI/2;world.add(pulse);
+    let pulseLife=0,particlesVisible=true,autoPilot=false,paletteIndex=0;
+    const palettes=[
+      {core:0xc9e0e8,inner:0x9ec8d4,light:0x8bc9d9,bloom:.42},
+      {core:0xe5b7a0,inner:0xd27d68,light:0xff9a72,bloom:.55},
+      {core:0xb9b7f4,inner:0x7774d9,light:0x9a8cff,bloom:.62},
+      {core:0xb4e8c9,inner:0x5cae91,light:0x75edbd,bloom:.48},
+      {core:0xe8e4d7,inner:0xb9a77d,light:0xf2d89a,bloom:.38}
+    ];
+    function cosmicBurst(){
+      pulseLife=1;pulse.scale.setScalar(.2);pulseMaterial.opacity=.9;
+      document.querySelector('#flash').classList.remove('pop');void document.querySelector('#flash').offsetWidth;document.querySelector('#flash').classList.add('pop');
+      for(const p of satelliteData){p.angle+=Math.PI*.7;p.speed*=1.35}
+      document.querySelector('#phase').textContent='ENERGY SURGE';
+      setTimeout(()=>document.querySelector('#phase').textContent='STABLE',1100);
+    }
+    document.querySelector('#burst').addEventListener('click',cosmicBurst);
+    document.querySelector('#palette').addEventListener('click',()=>{
+      paletteIndex=(paletteIndex+1)%palettes.length;const p=palettes[paletteIndex];
+      glass.color.setHex(p.core);inner.material.color.setHex(p.inner);rim.color.setHex(p.light);
+      pulseMaterial.color.setHex(p.light);composer.passes[1].strength=p.bloom;
+      document.querySelector('#palette span').textContent=String(paletteIndex+1).padStart(2,'0');
+    });
+    document.querySelector('#particles').addEventListener('click',e=>{
+      particlesVisible=!particlesVisible;stars.visible=particlesVisible;dust.visible=particlesVisible;
+      e.currentTarget.classList.toggle('active',particlesVisible);e.currentTarget.querySelector('span').textContent=particlesVisible?'ON':'OFF';
+    });
+    document.querySelector('#autopilot').addEventListener('click',e=>{
+      autoPilot=!autoPilot;e.currentTarget.classList.toggle('active',autoPilot);
+      e.currentTarget.querySelector('span').textContent=autoPilot?'ON':'OFF';
+      document.querySelector('#orbit').textContent=autoPilot?'AUTO':'MANUAL';
+    });
+    document.querySelector('#fullscreen').addEventListener('click',()=>{
+      if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();
+    });
+    addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();cosmicBurst()}if(e.key.toLowerCase()==='c')document.querySelector('#palette').click();if(e.key.toLowerCase()==='p')document.querySelector('#particles').click()});
+    const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.42,.65,.78));
+    const pointer=new THREE.Vector2(),target=new THREE.Vector2(),clock=new THREE.Clock();let zoom=0,mode=0,drag=false,px=0,py=0;
+    addEventListener('pointermove',e=>{pointer.x=(e.clientX/innerWidth-.5)*2;pointer.y=-(e.clientY/innerHeight-.5)*2;if(drag){world.rotation.y+=(e.clientX-px)*.004;world.rotation.x+=(e.clientY-py)*.004}px=e.clientX;py=e.clientY});
+    addEventListener('pointerdown',()=>drag=true);addEventListener('pointerup',()=>drag=false);
+    addEventListener('wheel',e=>{zoom=THREE.MathUtils.clamp(zoom+e.deltaY*.003,-2,4)},{passive:true});
+    document.querySelector('#reform').addEventListener('click',()=>{mode=(mode+1)%3;document.querySelector('#specimen').textContent=['01 / Glass core','02 / Dark matter','03 / Frozen light'][mode];glass.color.setHex([0xc9e0e8,0x7d91a8,0xe5d9c5][mode]);glass.roughness=[.08,.22,.035][mode];inner.material.color.setHex([0x9ec8d4,0x25313c,0xe5c6a0][mode])});
+    document.querySelector('#enter').addEventListener('click',()=>{zoom=zoom>1?0:3;document.querySelector('#enter').textContent=zoom>1?'Return to surface ↗':'Enter the void ↗'});
+    function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();target.lerp(pointer,.035);coreGroup.rotation.y+=.002;coreGroup.rotation.x+=.0012;coreGroup.rotation.y+=target.x*.0009;coreGroup.rotation.x+=target.y*.0006;core.scale.setScalar(1+Math.sin(t*.7)*.012);inner.rotation.y=-t*.16;inner.rotation.x=t*.1;wire.rotation.y=-t*.05;rings.rotation.y=t*.035;rings.rotation.x=Math.sin(t*.12)*.08;satelliteData.forEach(p=>{p.angle+=p.speed*.006*(autoPilot?2.8:1);p.mesh.position.set(Math.cos(p.angle)*p.radius,Math.sin(p.angle*1.1+p.tilt)*.38,Math.sin(p.angle)*p.radius*.72)});if(autoPilot){world.rotation.y+=.0018;world.rotation.x+=Math.sin(t*.18)*.0005}if(pulseLife>0){pulseLife=Math.max(0,pulseLife-.018);pulse.scale.setScalar(1+(1-pulseLife)*3.2);pulseMaterial.opacity=pulseLife*.9;}stars.rotation.y=t*.003;dust.rotation.y=-t*.008;world.rotation.y+=(target.x*.12-world.rotation.y)*.012;world.rotation.x+=(target.y*.08-world.rotation.x)*.012;camera.position.z+=(9-zoom-camera.position.z)*.035;composer.render()}
+    animate();
+    addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight)});
   </script>
 </body>
 </html>
