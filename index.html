@@ -1,512 +1,169 @@
-<!DOCTYPE html>
-<html lang="ru">
+<!doctype html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>mos6502fan</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            background: #0d1117;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
-            line-height: 1.5;
-            color: #c9d1d9;
-            padding: 2rem 1.5rem;
-        }
-
-        .container {
-            max-width: 1012px;
-            margin: 0 auto;
-            background: #0d1117;
-        }
-
-        .profile-header {
-            margin-bottom: 2rem;
-            padding-bottom: 1.5rem;
-            border-bottom: 1px solid #21262d;
-        }
-
-        .handle {
-            font-size: 0.9rem;
-            color: #8b949e;
-            margin-bottom: 0.5rem;
-        }
-
-        h1 {
-            font-size: 2rem;
-            font-weight: 600;
-            color: #f0f6fc;
-            letter-spacing: -0.5px;
-            line-height: 1.25;
-            margin-bottom: 0.5rem;
-        }
-
-        .bio-tagline {
-            color: #8b949e;
-            font-size: 1rem;
-        }
-
-        /* статистика — только счётчик репозиториев */
-        .stats-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-
-        .stat-card {
-            background: #161b22;
-            border-radius: 12px;
-            padding: 0.75rem 1.2rem;
-            border: 1px solid #21262d;
-            display: flex;
-            align-items: baseline;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-        }
-
-        .stat-number {
-            font-size: 1.5rem;
-            font-weight: 600;
-            color: #58a6ff;
-        }
-
-        .stat-label {
-            font-size: 0.85rem;
-            color: #8b949e;
-        }
-
-        /* тепловая карта */
-        .heatmap-section {
-            background: #161b22;
-            border-radius: 16px;
-            border: 1px solid #21262d;
-            padding: 1.25rem;
-            margin-bottom: 2rem;
-        }
-
-        .heatmap-title {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            flex-wrap: wrap;
-            margin-bottom: 1rem;
-            font-size: 0.85rem;
-            color: #8b949e;
-        }
-
-        .contrib-count {
-            color: #c9d1d9;
-            font-weight: 500;
-        }
-
-        .heatmap-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 0.25rem;
-        }
-
-        .heatmap-week {
-            display: flex;
-            gap: 0.2rem;
-        }
-
-        .heatmap-day {
-            width: 12px;
-            height: 12px;
-            background-color: #161b22;
-            border-radius: 2px;
-            transition: transform 0.05s ease;
-        }
-
-        .level-0 { background-color: #161b22; }
-        .level-1 { background-color: #0e4429; }
-        .level-2 { background-color: #006d32; }
-        .level-3 { background-color: #26a641; }
-        .level-4 { background-color: #39d353; }
-
-        .heatmap-day:hover {
-            transform: scale(1.2);
-            outline: 1px solid #8b949e;
-        }
-
-        .heatmap-legend {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 0.5rem;
-            margin-top: 0.75rem;
-            font-size: 0.7rem;
-            color: #6e7681;
-        }
-
-        .legend-colors {
-            display: flex;
-            gap: 0.2rem;
-            align-items: center;
-        }
-
-        .legend-color {
-            width: 12px;
-            height: 12px;
-            border-radius: 2px;
-        }
-
-        /* репозитории */
-        .repo-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-
-        .repo-card {
-            background: #161b22;
-            border: 1px solid #21262d;
-            border-radius: 16px;
-            padding: 1.25rem 1.5rem;
-            transition: border-color 0.2s ease;
-        }
-
-        .repo-card:hover {
-            border-color: #3a3f47;
-        }
-
-        .repo-header {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: baseline;
-            justify-content: space-between;
-            margin-bottom: 0.5rem;
-        }
-
-        .repo-name {
-            font-size: 1.25rem;
-            font-weight: 600;
-        }
-
-        .repo-name a {
-            color: #58a6ff;
-            text-decoration: none;
-        }
-
-        .repo-name a:hover {
-            text-decoration: underline;
-        }
-
-        .repo-language {
-            font-size: 0.75rem;
-            background: #21262d;
-            padding: 0.2rem 0.6rem;
-            border-radius: 20px;
-            color: #c9d1d9;
-        }
-
-        .repo-description {
-            font-size: 0.9rem;
-            color: #c9d1d9;
-            margin-bottom: 0.75rem;
-        }
-
-        .repo-meta {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            font-size: 0.75rem;
-            color: #8b949e;
-            align-items: center;
-        }
-
-        .star-count {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.2rem;
-        }
-
-        .pinned-badge {
-            border: 1px solid #3fb950;
-            color: #3fb950;
-            font-size: 0.7rem;
-            padding: 0.1rem 0.5rem;
-            border-radius: 20px;
-        }
-
-        a {
-            color: #58a6ff;
-            text-decoration: none;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        footer {
-            margin-top: 2rem;
-            font-size: 0.75rem;
-            text-align: center;
-            color: #6e7681;
-            border-top: 1px solid #21262d;
-            padding-top: 1.5rem;
-        }
-
-        .loading {
-            opacity: 0.6;
-        }
-
-        @media (max-width: 640px) {
-            body {
-                padding: 1.2rem;
-            }
-            h1 {
-                font-size: 1.6rem;
-            }
-            .repo-card {
-                padding: 1rem;
-            }
-            .heatmap-day {
-                width: 10px;
-                height: 10px;
-            }
-        }
-
-        .glow-text {
-            background: linear-gradient(135deg, #f0f6fc 0%, #c9d1d9 100%);
-            background-clip: text;
-            -webkit-background-clip: text;
-            color: transparent;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b10">
+  <meta name="description" content="The portfolio of mos6502fan — independent developer building software, games and experiments.">
+  <title>mos6502fan — Developer & Creator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23090b10'/%3E%3Cpath d='M15 17h34v8H24v7h19v8H24v7h25v8H15z' fill='%2394f7c5'/%3E%3C/svg%3E">
+  <style>
+    :root{color-scheme:dark;--bg:#090b10;--panel:#10141c;--panel2:#141a23;--line:rgba(255,255,255,.09);--muted:#8993a5;--text:#f2f5f8;--mint:#94f7c5;--blue:#8eb8ff;--mono:'DM Mono',monospace;--sans:'Manrope',sans-serif}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;overflow-x:hidden}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-2;background:radial-gradient(ellipse at 75% 4%,rgba(73,132,111,.15),transparent 35%),radial-gradient(ellipse at 8% 38%,rgba(77,106,166,.12),transparent 34%),linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:auto,auto,48px 48px,48px 48px}
+    a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 44px));margin:auto}.mono{font-family:var(--mono);letter-spacing:.04em}.muted{color:var(--muted)}
+    .nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;background:rgba(9,11,16,.78);backdrop-filter:blur(18px)}
+    .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.04em}.brand-mark{width:34px;height:34px;border-radius:11px;background:var(--mint);color:#07110d;display:grid;place-items:center;font-family:var(--mono);font-size:15px;font-weight:500;box-shadow:0 0 28px rgba(148,247,197,.2)}
+    .nav-links{display:flex;gap:28px;align-items:center;font-size:13px;color:#b5bdca}.nav-links a:hover{color:var(--mint)}.nav-cta{padding:10px 15px;border:1px solid rgba(148,247,197,.35);border-radius:9px;color:var(--mint)}
+    .hero{min-height:570px;display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:50px;padding:82px 0 76px;position:relative}
+    .eyebrow{display:flex;align-items:center;gap:10px;color:var(--mint);font:11px var(--mono);text-transform:uppercase;letter-spacing:.16em}.pulse{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 14px var(--mint);animation:pulse 2s infinite}@keyframes pulse{50%{opacity:.35;box-shadow:0 0 3px var(--mint)}}
+    h1{font-size:clamp(48px,7vw,82px);line-height:1.02;letter-spacing:-.075em;margin:23px 0 22px;font-weight:800}h1 .accent{color:var(--mint)}.hero-copy{max-width:570px;color:#aab3c1;font-size:16px;line-height:1.9}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+    .btn{display:inline-flex;align-items:center;gap:10px;padding:13px 18px;border-radius:10px;font-size:13px;font-weight:700;transition:.2s;border:1px solid var(--line)}.btn-primary{background:var(--mint);color:#07120d;border-color:var(--mint)}.btn:hover{transform:translateY(-3px)}.btn-secondary{background:rgba(255,255,255,.035);color:var(--text)}
+    .hero-visual{height:360px;position:relative;display:grid;place-items:center}.orb{width:255px;height:255px;border-radius:50%;position:relative;background:radial-gradient(circle at 34% 28%,#d4ffe9 0,#7bd6b2 8%,#2d6d5b 24%,#102a2b 48%,#080d14 70%);box-shadow:inset -28px -25px 55px rgba(0,0,0,.8),inset 12px 10px 30px rgba(220,255,238,.32),0 0 80px rgba(97,228,175,.17);animation:float 7s ease-in-out infinite}
+    .orb:before,.orb:after{content:"";position:absolute;inset:-25px;border:1px solid rgba(148,247,197,.2);border-radius:50%;transform:rotate(-25deg) scaleY(.34)}.orb:after{inset:-50px;transform:rotate(35deg) scaleY(.26);border-color:rgba(142,184,255,.23)}
+    .orbit{position:absolute;width:360px;height:360px;border:1px solid rgba(148,247,197,.13);border-radius:50%;animation:spin 24s linear infinite}.orbit:before{content:"";position:absolute;width:8px;height:8px;top:42px;left:45px;border-radius:50%;background:var(--mint);box-shadow:0 0 18px var(--mint)}.orbit.two{width:420px;height:420px;border-color:rgba(142,184,255,.1);animation:spin 34s linear infinite reverse}.orbit.two:before{background:var(--blue);box-shadow:0 0 18px var(--blue);top:80px;left:365px}
+    .visual-label{position:absolute;bottom:2px;right:4px;padding:9px 12px;border:1px solid var(--line);background:rgba(16,20,28,.8);border-radius:8px;color:#aab3c1;font:10px var(--mono);letter-spacing:.08em}@keyframes spin{to{transform:rotate(360deg)}}@keyframes float{50%{transform:translateY(-13px)}}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:0 0 84px}.stat{padding:20px 21px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012));min-height:108px}.stat-top{display:flex;justify-content:space-between;color:var(--muted);font:10px var(--mono);text-transform:uppercase;letter-spacing:.1em}.stat-value{font-size:29px;font-weight:800;letter-spacing:-.06em;margin-top:7px}.stat-value small{font-size:14px;color:var(--mint)}
+    section{padding:24px 0 82px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:27px}.section-kicker{font:10px var(--mono);color:var(--mint);letter-spacing:.16em;text-transform:uppercase}.section-title{font-size:clamp(30px,4vw,43px);letter-spacing:-.065em;margin:8px 0 0}.section-note{font-size:12px;color:var(--muted)}
+    .project-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}.project{position:relative;overflow:hidden;padding:24px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,rgba(20,26,35,.96),rgba(13,17,24,.96));transition:transform .25s,border-color .25s;min-height:235px}.project:hover{transform:translateY(-5px);border-color:rgba(148,247,197,.4)}.project:after{content:"";position:absolute;width:180px;height:180px;right:-75px;top:-95px;border-radius:50%;background:var(--glow,rgba(148,247,197,.1));filter:blur(5px);pointer-events:none}
+    .project-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}.project-index{font:10px var(--mono);color:#6e7889}.project-type{font:10px var(--mono);color:var(--mint);border:1px solid rgba(148,247,197,.22);padding:5px 8px;border-radius:5px}.project h3{font-size:21px;letter-spacing:-.045em;margin:25px 0 7px;position:relative;z-index:1}.project p{font-size:13px;line-height:1.8;color:#9da7b7;max-width:470px;margin:0;position:relative;z-index:1}.tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:1}.tag{font:10px var(--mono);padding:5px 8px;border-radius:5px;background:rgba(255,255,255,.055);color:#b4bdc9}.project-foot{display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding-top:13px;border-top:1px solid var(--line);font:10px var(--mono);color:#8993a5;position:relative;z-index:1}.project-links{display:flex;gap:14px}.project-links a{color:var(--mint)}.project-links a:hover{text-decoration:underline}
+    .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.about-card{border:1px solid var(--line);border-radius:14px;padding:24px;background:rgba(16,20,28,.7)}.about-card h3{margin:0 0 12px;font-size:17px;letter-spacing:-.04em}.about-card p{color:#9da7b7;font-size:13px;line-height:1.9;margin:0}.skill-list{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}.skill{padding:8px 11px;border:1px solid var(--line);border-radius:7px;font:11px var(--mono);color:#c3ccd8}
+    .contact{padding:34px;border:1px solid rgba(148,247,197,.22);border-radius:17px;background:radial-gradient(ellipse at 100% 0,rgba(148,247,197,.1),transparent 50%),#10151c;display:flex;justify-content:space-between;align-items:center;gap:20px}.contact h2{font-size:clamp(27px,4vw,39px);letter-spacing:-.06em;margin:7px 0}.contact p{font-size:13px;color:var(--muted);margin:0}
+    footer{border-top:1px solid var(--line);padding:24px 0 32px;color:#687386;font:10px var(--mono);display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.footer-links{display:flex;gap:17px}.footer-links a:hover{color:var(--mint)}
+    .api-status{display:inline-flex;align-items:center;gap:7px}.api-dot{width:6px;height:6px;background:var(--mint);border-radius:50%}.api-dot.off{background:#e8ae68}
+    .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}.reveal.visible{opacity:1;transform:none}
+    @media(max-width:760px){.hero{grid-template-columns:1fr;padding:70px 0 35px;gap:10px}.hero-visual{height:300px;transform:scale(.82)}.stats{grid-template-columns:repeat(2,1fr);padding-bottom:50px}.project-grid{grid-template-columns:1fr}.about-grid{grid-template-columns:1fr}.nav-links{gap:14px}.nav-links a:not(.nav-cta){display:none}.section-head{align-items:start;flex-direction:column}.contact{align-items:flex-start;flex-direction:column}}
+    @media(max-width:420px){.wrap{width:min(100% - 30px,1120px)}.stats{gap:8px}.stat{padding:15px}.stat-value{font-size:25px}.hero-visual{margin:-10px -30px;transform:scale(.72)}.project{padding:20px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
 </head>
 <body>
-<div class="container">
-    <div class="profile-header">
-        <div class="handle">
-            @mos6502fan · Algorithm Intensity
-        </div>
-        <h1>
-            <span class="glow-text">эм ну тут типа что-то про меня итд</span>
-        </h1>
+  <nav class="nav wrap">
+    <a class="brand" href="#top"><span class="brand-mark">m.</span><span>mos6502fan<span style="color:var(--mint)">.</span></span></a>
+    <div class="nav-links"><a href="#projects">Projects</a><a href="#about">About</a><a href="#contact" class="nav-cta">Let's talk ↗</a></div>
+  </nav>
+  <main class="wrap" id="top">
+    <header class="hero">
+      <div>
+        <div class="eyebrow"><span class="pulse"></span> Independent developer · Online</div>
+        <h1>Building things<br>that feel <span class="accent">different.</span></h1>
+        <p class="hero-copy">Hey, I'm <strong style="color:#eef4f1">mos6502fan</strong> — an independent developer exploring software, games and the space between old-school computing and new ideas. I like making useful things, strange experiments and experiences worth remembering.</p>
+        <div class="hero-actions"><a class="btn btn-primary" href="#projects">Explore my work <span>↘</span></a><a class="btn btn-secondary" href="https://github.com/mos6502fan" target="_blank" rel="noopener noreferrer">GitHub profile ↗</a></div>
+      </div>
+      <div class="hero-visual" aria-hidden="true"><div class="orbit"></div><div class="orbit two"></div><div class="orb"></div><div class="visual-label">CREATIVE_MODE // ENABLED</div></div>
+    </header>
+
+    <div class="stats" aria-label="GitHub statistics">
+      <div class="stat"><div class="stat-top"><span>Repositories</span><span>01 /</span></div><div class="stat-value" data-count="repos">—</div></div>
+      <div class="stat"><div class="stat-top"><span>Total stars</span><span>02 /</span></div><div class="stat-value" data-count="stars">—</div></div>
+      <div class="stat"><div class="stat-top"><span>Followers</span><span>03 /</span></div><div class="stat-value" data-count="followers">—</div></div>
+      <div class="stat"><div class="stat-top"><span>Profile views</span><span>04 /</span></div><div class="stat-value" data-count="views">—</div></div>
     </div>
 
-    <div class="stats-grid">
-        <div class="stat-card" id="repoCountCard">
-            <span class="stat-number" id="repoCountValue">--</span>
-            <span class="stat-label">public repositories</span>
-        </div>
-    </div>
+    <section id="projects">
+      <div class="section-head reveal"><div><div class="section-kicker">Selected work / 2026</div><h2 class="section-title">Things I've built<span style="color:var(--mint)">.</span></h2></div><div class="section-note">A selection of experiments & projects</div></div>
+      <div class="project-grid">
+        <article class="project reveal" style="--glow:rgba(180,85,110,.18)"><div class="project-top"><span class="project-index">01 — GAME</span><span class="project-type">Atmospheric horror</span></div><h3>Norowareta Kiroku</h3><p>A Japanese-style psychological horror game. Explore an unsettling world where atmosphere and discovery take the lead.</p><div class="tags"><span class="tag">JavaScript</span><span class="tag">Game</span><span class="tag">Psychological horror</span></div><div class="project-foot"><span class="repo-stat" data-repo="NorowaretaKiroku">☆ — stars</span><span class="project-links"><a href="https://mos6502fan.github.io/NorowaretaKiroku/" target="_blank" rel="noopener noreferrer">Play ↗</a><a href="https://github.com/mos6502fan/NorowaretaKiroku" target="_blank" rel="noopener noreferrer">Code ↗</a></span></div></article>
+        <article class="project reveal" style="--glow:rgba(87,146,224,.18)"><div class="project-top"><span class="project-index">02 — DESKTOP</span><span class="project-type">Windows app</span></div><h3>Flux</h3><p>A Windows media player without the bloat. Open, play, enjoy — focused on a clean experience without unnecessary extras.</p><div class="tags"><span class="tag">C#</span><span class="tag">Windows</span><span class="tag">Media</span></div><div class="project-foot"><span class="repo-stat" data-repo="Flux">☆ — stars</span><span class="project-links"><a href="https://github.com/mos6502fan/Flux" target="_blank" rel="noopener noreferrer">Explore ↗</a></span></div></article>
+        <article class="project reveal" style="--glow:rgba(148,247,197,.13)"><div class="project-top"><span class="project-index">03 — GAME</span><span class="project-type">RPG Maker project</span></div><h3>OpenWorld</h3><p>An RPG Maker MZ game project — a growing playground for worlds, systems and interactive storytelling.</p><div class="tags"><span class="tag">JavaScript</span><span class="tag">RPG Maker MZ</span><span class="tag">Game dev</span></div><div class="project-foot"><span class="repo-stat" data-repo="OpenWorld">☆ — stars</span><span class="project-links"><a href="https://mos6502fan.github.io/OpenWorld/" target="_blank" rel="noopener noreferrer">Play ↗</a><a href="https://github.com/mos6502fan/OpenWorld" target="_blank" rel="noopener noreferrer">Code ↗</a></span></div></article>
+        <article class="project reveal" style="--glow:rgba(233,173,91,.15)"><div class="project-top"><span class="project-index">04 — EMULATOR</span><span class="project-type">Retro computing</span></div><h3>MOS 6502 Emulator</h3><p>A C++ emulator project focused on the legendary MOS Technology 6502 processor and classic computing.</p><div class="tags"><span class="tag">C++</span><span class="tag">Emulation</span><span class="tag">Retro</span></div><div class="project-foot"><span class="repo-stat" data-repo="MOS6502-Emulator">☆ — stars</span><span class="project-links"><a href="https://github.com/mos6502fan/MOS6502-Emulator" target="_blank" rel="noopener noreferrer">Explore ↗</a></span></div></article>
+        <article class="project reveal" style="--glow:rgba(124,112,231,.16)"><div class="project-top"><span class="project-index">05 — DESKTOP</span><span class="project-type">Productivity</span></div><h3>EasyPad</h3><p>A simple, convenient text editor for Windows with a multilingual interface. Small tool, focused purpose.</p><div class="tags"><span class="tag">C#</span><span class="tag">Windows</span><span class="tag">Utility</span></div><div class="project-foot"><span class="repo-stat" data-repo="EasyPad">☆ — stars</span><span class="project-links"><a href="https://mos6502fan.github.io/EasyPad/" target="_blank" rel="noopener noreferrer">Project ↗</a><a href="https://github.com/mos6502fan/EasyPad" target="_blank" rel="noopener noreferrer">Code ↗</a></span></div></article>
+        <article class="project reveal" style="--glow:rgba(90,183,206,.16)"><div class="project-top"><span class="project-index">06 — DESKTOP</span><span class="project-type">Retro desktop</span></div><h3>31Progman</h3><p>A retro-inspired desktop environment experiment bringing together Progman, otvdm and classic Windows 3.1 applications.</p><div class="tags"><span class="tag">C#</span><span class="tag">Windows</span><span class="tag">Retro UI</span></div><div class="project-foot"><span class="repo-stat" data-repo="31Progman">☆ — stars</span><span class="project-links"><a href="https://mos6502fan.github.io/31Progman/" target="_blank" rel="noopener noreferrer">Project ↗</a><a href="https://github.com/mos6502fan/31Progman" target="_blank" rel="noopener noreferrer">Code ↗</a></span></div></article>
+        <article class="project reveal" style="--glow:rgba(233,173,91,.13)"><div class="project-top"><span class="project-index">07 — CREATIVE TOOL</span><span class="project-type">Web experiment</span></div><h3>Scratched</h3><p>A project inspired by Scratch — a space for playful visual programming ideas and creative experiments.</p><div class="tags"><span class="tag">JavaScript</span><span class="tag">Web</span><span class="tag">Creative coding</span></div><div class="project-foot"><span class="repo-stat" data-repo="Scratched">☆ — stars</span><span class="project-links"><a href="https://mos6502fan.github.io/Scratched/" target="_blank" rel="noopener noreferrer">Try it ↗</a><a href="https://github.com/mos6502fan/Scratched" target="_blank" rel="noopener noreferrer">Code ↗</a></span></div></article>
+        <article class="project reveal" style="--glow:rgba(148,247,197,.12)"><div class="project-top"><span class="project-index">08 — WEB</span><span class="project-type">Interactive project</span></div><h3>YourNameInRoblox</h3><p>A small web project built around personalizing a name for the Roblox universe.</p><div class="tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">Web</span></div><div class="project-foot"><span class="repo-stat" data-repo="YourNameInRoblox">☆ — stars</span><span class="project-links"><a href="https://mos6502fan.github.io/YourNameInRoblox/" target="_blank" rel="noopener noreferrer">Open ↗</a><a href="https://github.com/mos6502fan/YourNameInRoblox" target="_blank" rel="noopener noreferrer">Code ↗</a></span></div></article>
+      </div>
+    </section>
 
-    <div class="heatmap-section">
-        <div class="heatmap-title">
-            <span>📆 <span class="contrib-count">30 contributions</span> in the last year</span>
-            <span>May 13, 2026 — activity data</span>
-        </div>
-        <div class="heatmap-grid" id="heatmapGrid"></div>
-        <div class="heatmap-legend">
-            <span>Less</span>
-            <div class="legend-colors">
-                <div class="legend-color level-0"></div>
-                <div class="legend-color level-1"></div>
-                <div class="legend-color level-2"></div>
-                <div class="legend-color level-3"></div>
-                <div class="legend-color level-4"></div>
-            </div>
-            <span>More</span>
-        </div>
-    </div>
+    <section id="about">
+      <div class="section-head reveal"><div><div class="section-kicker">A little about me</div><h2 class="section-title">Curiosity is the engine<span style="color:var(--mint)">.</span></h2></div></div>
+      <div class="about-grid">
+        <div class="about-card reveal"><h3>What I do</h3><p>I enjoy building software from the ground up — desktop utilities, games, emulation experiments and web projects. I’m especially drawn to the intersection of nostalgic technology and modern design.</p></div>
+        <div class="about-card reveal"><h3>Tools & technologies</h3><p>My public projects span several languages and disciplines. The stack changes depending on the idea and the problem worth solving.</p><div class="skill-list"><span class="skill">C#</span><span class="skill">JavaScript</span><span class="skill">C++</span><span class="skill">HTML / CSS</span><span class="skill">Game development</span><span class="skill">Windows</span><span class="skill">Retro computing</span></div></div>
+      </div>
+    </section>
 
-    <h2 style="font-size: 1.25rem; font-weight: 500; margin-bottom: 1rem; border-left: 3px solid #58a6ff; padding-left: 0.75rem;">
-        📌 Projects
-    </h2>
-    <div class="repo-grid" id="repoGrid">
-        <div class="repo-card loading">
-            <div class="repo-header">
-                <div class="repo-name">Loading repositories...</div>
-            </div>
-        </div>
-    </div>
+    <section id="contact">
+      <div class="contact reveal"><div><div class="section-kicker">Have an idea?</div><h2>Let's make something cool.</h2><p>Find me on GitHub — open to interesting projects and experiments.</p></div><a class="btn btn-primary" href="https://github.com/mos6502fan" target="_blank" rel="noopener noreferrer">Say hello on GitHub ↗</a></div>
+    </section>
+  </main>
+  <footer class="wrap"><span>© <span id="year"></span> mos6502fan · Built with curiosity.</span><span class="api-status"><i class="api-dot" id="apiDot"></i><span id="apiStatus">Connecting to GitHub API…</span></span><div class="footer-links"><a href="https://github.com/mos6502fan" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="#top">Back to top ↑</a></div></footer>
 
-    <footer>
-        <div style="display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
-            <a href="https://github.com/mos6502fan" target="_blank" rel="noopener noreferrer">GitHub · mos6502fan</a>
-            <a href="https://mos6502fan.github.io/NorowaretaKiroku/" target="_blank" rel="noopener noreferrer">Norowareta Kiroku (live)</a>
-            <a href="https://github.com/mos6502fan/Flux" target="_blank" rel="noopener noreferrer">Flux repository</a>
-            <a href="https://mos6502fan.github.io/OpenWorld/" target="_blank" rel="noopener noreferrer">OpenWorld</a>
-        </div>
-    </footer>
-</div>
-
-<script>
-      async function generateHeatmap() {
-          const username = 'mos6502fan';
-          const container = document.getElementById('heatmapGrid');
-          container.innerHTML = '<div style="padding: 1rem; text-align: center;">Loading...</div>';
-          
-          try {
-              const response = await fetch(`https://api.github.com/users/${username}/events?per_page=100`);
-              if (!response.ok) throw new Error();
-              
-              const events = await response.json();
-              const contributions = {};
-              
-              events.forEach(event => {
-                  if (event.type === 'PushEvent' || event.type === 'CreateEvent' || event.type === 'PullRequestEvent') {
-                      const date = event.created_at.split('T')[0];
-                      contributions[date] = (contributions[date] || 0) + 1;
-                  }
-              });
-              
-              const endDate = new Date();
-              const startDate = new Date();
-              startDate.setFullYear(endDate.getFullYear() - 1);
-              
-              const weeksCount = 53;
-              const allLevels = [];
-              
-              for (let w = 0; w < weeksCount; w++) {
-                  const week = [];
-                  for (let d = 0; d < 7; d++) {
-                      const currentDate = new Date(startDate);
-                      currentDate.setDate(startDate.getDate() + (w * 7) + d);
-                      const dateStr = currentDate.toISOString().split('T')[0];
-                      const count = contributions[dateStr] || 0;
-                      
-                      let level = 0;
-                      if (count > 0) level = 1;
-                      if (count >= 2) level = 2;
-                      if (count >= 4) level = 3;
-                      if (count >= 7) level = 4;
-                      
-                      week.push(level);
-                  }
-                  allLevels.push(week);
-              }
-              
-              container.innerHTML = '';
-              
-              for (let day = 0; day < 7; day++) {
-                  const weekRow = document.createElement('div');
-                  weekRow.className = 'heatmap-week';
-                  for (let week = 0; week < weeksCount; week++) {
-                      const dayCell = document.createElement('div');
-                      dayCell.className = `heatmap-day level-${allLevels[week][day]}`;
-                      weekRow.appendChild(dayCell);
-                  }
-                  container.appendChild(weekRow);
-              }
-              
-              const months = ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May'];
-              const monthStartWeeks = [0, 4, 8, 13, 17, 22, 26, 30, 35, 39, 44, 48, 52];
-              const labelsDiv = document.createElement('div');
-              labelsDiv.style.display = 'flex';
-              labelsDiv.style.gap = '0.2rem';
-              labelsDiv.style.marginTop = '0.5rem';
-              labelsDiv.style.fontSize = '0.7rem';
-              labelsDiv.style.color = '#6e7681';
-              for (let i = 0; i < monthStartWeeks.length; i++) {
-                  const span = document.createElement('span');
-                  span.style.width = '12px';
-                  span.style.textAlign = 'center';
-                  span.textContent = months[i] || '';
-                  labelsDiv.appendChild(span);
-              }
-              container.appendChild(labelsDiv);
-              
-          } catch (error) {
-              container.innerHTML = '<div style="padding: 1rem; text-align: center;">Could not load contribution data</div>';
-          }
+  <script>
+    const USER = 'mos6502fan';
+    const numberFormat = new Intl.NumberFormat('en');
+    function animateNumber(el, target) {
+      const duration = 950, start = performance.now();
+      const from = 0;
+      function frame(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 4);
+        el.textContent = numberFormat.format(Math.round(from + (target - from) * eased));
+        if (progress < 1) requestAnimationFrame(frame);
       }
-    
-    async function fetchGitHubData() {
-        const username = 'mos6502fan';
-        const apiUrl = `https://api.github.com/users/${username}/repos?per_page=100&sort=updated`;
-        
-        try {
-            const response = await fetch(apiUrl);
-            if (!response.ok) throw new Error('API request failed');
-            const repos = await response.json();
-            
-            const repoCount = repos.length;
-            document.getElementById('repoCountValue').textContent = repoCount;
-            
-            const targetRepos = ['NorowaretaKiroku', 'Flux', 'OpenWorld'];
-            const filteredRepos = repos.filter(repo => targetRepos.includes(repo.name));
-            
-            if (filteredRepos.length === 0) {
-                showFallbackRepos();
-                return;
-            }
-            
-            renderRepos(filteredRepos);
-        } catch (error) {
-            console.error('Error fetching repos:', error);
-            showFallbackRepos();
-        }
+      requestAnimationFrame(frame);
     }
-    
-    function showFallbackRepos() {
-        const fallbackRepos = [
-            {
-                name: 'NorowaretaKiroku',
-                html_url: 'https://github.com/mos6502fan/NorowaretaKiroku',
-                language: 'JavaScript',
-                description: 'Cursed / atmospheric interactive project — explore the unknown.',
-                stargazers_count: 0,
-                homepage: 'https://mos6502fan.github.io/NorowaretaKiroku/'
-            },
-            {
-                name: 'Flux',
-                html_url: 'https://github.com/mos6502fan/Flux',
-                language: 'C#',
-                description: 'Windows media player without bloatware. Open, play, enjoy. Minimalist, fast, no telemetry.',
-                stargazers_count: 0,
-                homepage: null
-            }
-        ];
-        renderRepos(fallbackRepos);
-        document.getElementById('repoCountValue').textContent = '2';
+    function setStat(key, value) {
+      const el = document.querySelector('[data-count="' + key + '"]');
+      if (el && Number.isFinite(Number(value))) animateNumber(el, Number(value));
     }
-    
-    function renderRepos(repos) {
-        const container = document.getElementById('repoGrid');
-        container.innerHTML = '';
-        
+    async function loadGithubStats() {
+      const status = document.getElementById('apiStatus');
+      const dot = document.getElementById('apiDot');
+      try {
+        const [userRes, reposRes] = await Promise.all([
+          fetch('https://api.github.com/users/' + USER),
+          fetch('https://api.github.com/users/' + USER + '/repos?per_page=100&type=owner&sort=updated')
+        ]);
+        if (!userRes.ok || !reposRes.ok) throw new Error('GitHub API unavailable');
+        const [user, repos] = await Promise.all([userRes.json(), reposRes.json()]);
+        setStat('repos', user.public_repos);
+        setStat('followers', user.followers);
+        setStat('stars', repos.reduce((sum, repo) => sum + repo.stargazers_count, 0));
         repos.forEach(repo => {
-            const card = document.createElement('div');
-            card.className = 'repo-card';
-            
-            const languageColor = repo.language === 'JavaScript' ? '#f1e05a' : '#178600';
-            
-            card.innerHTML = `
-                <div class="repo-header">
-                    <div class="repo-name">
-                        <a href="${repo.html_url}" target="_blank" rel="noopener noreferrer">
-                            ${repo.name}
-                        </a>
-                    </div>
-                    <div class="repo-language">${repo.language || 'N/A'}</div>
-                </div>
-                <div class="repo-description">
-                    ${repo.description || 'No description provided.'}
-                </div>
-                <div class="repo-meta">
-                    <span class="star-count">
-                        ⭐ ${repo.stargazers_count ?? 0} stars
-                    </span>
-                    ${repo.homepage ? `<span>🔗 <a href="${repo.homepage}" target="_blank" rel="noopener noreferrer">live demo</a></span>` : ''}
-                    <span class="pinned-badge">pinned</span>
-                </div>
-            `;
-            container.appendChild(card);
+          document.querySelectorAll('[data-repo="' + repo.name + '"]').forEach(el => {
+            el.textContent = '☆ ' + numberFormat.format(repo.stargazers_count) + ' stars';
+          });
         });
+        status.textContent = 'GitHub data live · updated just now';
+      } catch (error) {
+        status.textContent = 'GitHub stats temporarily unavailable';
+        dot.classList.add('off');
+        document.querySelectorAll('[data-count]').forEach(el => { if (el.textContent === '—') el.textContent = '—'; });
+      }
     }
-    
-    generateHeatmap();
-    fetchGitHubData();
-</script>
+    async function loadViews() {
+      const el = document.querySelector('[data-count="views"]');
+      try {
+        const key = 'portfolio-view-counted';
+        const action = sessionStorage.getItem(key) ? 'get' : 'up';
+        const response = await fetch('https://api.counterapi.dev/v1/mos6502fan-portfolio/visits/' + action);
+        if (!response.ok) throw new Error('Counter unavailable');
+        const data = await response.json();
+        if (action === 'up') sessionStorage.setItem(key, '1');
+        const count = data.count ?? data.value ?? data;
+        if (Number.isFinite(Number(count))) setStat('views', Number(count));
+        else throw new Error('Unexpected counter response');
+      } catch (error) {
+        el.textContent = '—';
+        el.title = 'Visitor counter temporarily unavailable';
+      }
+    }
+    document.getElementById('year').textContent = new Date().getFullYear();
+    loadGithubStats();
+    loadViews();
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {threshold: .12});
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
 </body>
 </html>
